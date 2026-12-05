@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root {
-  --bg: #160a0d; --panel: #22111a; --field: #24121a; --line: #33202a;
+  --bg: #160a0d; --panel: #22111a; --line: #33202a;
   --fg: #f6ecee; --soft: #d9c3c8; --muted: #a88a91;
   --accent: #ff3b45; --accent-soft: #ff8a8e; --chip: #3a1820;
   --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -49,17 +49,9 @@ h1 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clam
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .tag { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--accent-soft); }
 .tag.upd { background: var(--accent); color: #fff; font-weight: 600; }
-.rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.card { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--panel); text-decoration: none; color: var(--fg); }
-.card .thumb { aspect-ratio: 616 / 353; background: var(--field); }
-.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.card .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-.card .title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.card .meta { font-size: 12px; color: var(--muted); }
-.card .meta .tag { font-size: 11px; padding: 2px 8px; margin-right: 4px; }
 .ph { width: 100%; height: 100%; display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 28px; color: var(--line); }
-.lead:hover .title, .card:hover .title { color: var(--accent-soft); }
-.lead:focus-visible, .card:focus-visible, .more:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+.lead:hover .title { color: var(--accent-soft); }
+.lead:focus-visible, .more:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
 .more { align-self: center; font: 600 14px var(--f-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 12px 22px; cursor: pointer; }
 .more:hover { border-color: var(--accent); }
 .empty { color: var(--muted); padding: 32px 0; border-top: 1px solid var(--line); }
@@ -69,9 +61,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   .date { flex-direction: row; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .date .num { font-size: 44px; }
   .lead { grid-template-columns: 1fr; }
-  .rest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 520px) { .rest { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .lead video { display: none; } }
 </style>
 </head>
@@ -109,7 +99,7 @@ const modes = g => [g.coop && "Co-op", g.mp && "Multiplayer"].filter(Boolean).jo
 const initials = t => esc(String(t || "?").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase());
 
 function leadHtml(g) {
-  const clip = media(g.clip), img = media(g.cap) || media(g.img);
+  const clip = media(g.clip), img = media(g.cap);
   const m = (img ? `<img src="${img}" alt="" loading="lazy">` : `<div class="ph">${initials(g.t)}</div>`)
     + (clip ? `<video data-src="${clip}" muted loop playsinline preload="none" aria-hidden="true"></video>` : "");
   return `<a class="lead" href="${esc(site(g.u))}" target="_blank" rel="noopener">
@@ -118,16 +108,6 @@ function leadHtml(g) {
       <span class="title">${esc(g.t)}</span>
       ${g.desc ? `<span class="desc">${esc(g.desc)}</span>` : ""}
       <div class="tags">${g.upd ? `<span class="tag upd">Atualizado</span>` : ""}<span class="tag">${modes(g)}</span>${g.cat ? `<span class="tag">${esc(g.cat)}</span>` : ""}</div>
-    </div>
-  </a>`;
-}
-function cardHtml(g) {
-  const img = media(g.cap) || media(g.img);
-  return `<a class="card" href="${esc(site(g.u))}" target="_blank" rel="noopener">
-    <div class="thumb">${img ? `<img src="${img}" alt="" loading="lazy">` : `<div class="ph">${initials(g.t)}</div>`}</div>
-    <div class="body">
-      <span class="title">${esc(g.t)}</span>
-      <span class="meta">${g.upd ? `<span class="tag upd">Atualizado</span> ` : ""}${modes(g)}</span>
     </div>
   </a>`;
 }
