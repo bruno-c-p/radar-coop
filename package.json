@@ -5,7 +5,7 @@
   "description": "Testes do Radar Co-op (o site em si é estático e não usa npm).",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:replay": "tests/replay-fixes.sh"
+    "test:replay": "bash tests/replay-fixes.sh"
   },
   "devDependencies": {
     "fast-check": "^4.11.0",

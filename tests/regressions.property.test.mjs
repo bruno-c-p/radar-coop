@@ -1,5 +1,5 @@
 // One property per bug fixed in this repo's history. Each test names the commit that fixed the bug;
-// replaying the suite against the parent commit's index.html makes that test fail (see scripts/replay-fixes.sh).
+// replaying the suite against the parent commit's index.html makes that test fail (see tests/replay-fixes.sh).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
