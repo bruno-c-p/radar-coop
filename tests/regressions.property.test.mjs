@@ -8,6 +8,15 @@ import { games, isMedia } from "./arbitraries.mjs";
 
 const RUNS = Number(process.env.FC_RUNS || 60);
 
+// Always checked first, before the random cases: two games on the same day, both with a trailer and a cover.
+// Every bug below shows up on this list, so each test fails on its pre-fix code every time, not only when
+// the random runs happen to generate such a list (tests/replay-fixes.sh depends on that).
+const SAME_DAY = [
+  { t: "A", d: "2026-12-01T12:00:00Z", cap: "media/a.jpg", clip: "media/a.mp4" },
+  { t: "B", d: "2026-12-01T13:00:00Z", cap: "media/b.jpg", clip: "media/b.mp4" },
+];
+const opts = (numRuns, example = [SAME_DAY]) => ({ numRuns, examples: [example] });
+
 // Same order the page uses, so the n-th card can be matched to its game.
 const visible = list => list.filter(g => g.t && g.d && !isNaN(new Date(g.d)))
   .sort((a, b) => new Date(b.d) - new Date(a.d)).slice(0, PAGE);
@@ -31,7 +40,7 @@ test("69cd92c: every visible game gets a full card, with its trailer when it has
         assert.equal(Boolean(video), isMedia(want[i].clip), `card ${i} has a trailer iff the game has a valid clip`);
       });
     });
-  }), { numRuns: RUNS });
+  }), opts(RUNS));
 });
 
 // 69cd92c + 4927150: the first version autoplayed every trailer at load ("dezenas de vídeos de uma vez").
@@ -48,7 +57,7 @@ test("4927150: page load downloads and plays no trailer", async () => {
       }
       assert.equal(plays.length, 0, "play() never called during load");
     });
-  }), { numRuns: RUNS });
+  }), opts(RUNS));
 });
 
 // 4927150 "Capa parada; trailer toca ao passar o mouse":
@@ -79,7 +88,7 @@ test("4927150: only the hovered or focused card plays its trailer", async () => 
         }
       });
     });
-  }), { numRuns: RUNS });
+  }), opts(RUNS, [SAME_DAY, []]));
 });
 
 // 4927150: the cover is a still image (the capsule when there is one), not a video poster frame.
@@ -96,7 +105,7 @@ test("4927150: each card shows a still cover, preferring the capsule", async () 
         if (v) assert.ok(!v.hasAttribute("poster"), "the cover is an <img>, not a poster frame");
       });
     });
-  }), { numRuns: RUNS });
+  }), opts(RUNS));
 });
 
 // 69cd92c stopped autoplaying trailers for people who ask for reduced motion (the first version always autoplayed).
@@ -111,5 +120,5 @@ test("69cd92c: reduced motion never plays a trailer, even on hover", async () =>
       assert.equal(plays.length, 0, "play() never called");
       for (const v of document.querySelectorAll("video")) assert.ok(!v.hasAttribute("autoplay"), "no autoplay attribute");
     }, { reduceMotion: true });
-  }), { numRuns: Math.ceil(RUNS / 3) });
+  }), opts(Math.ceil(RUNS / 3)));
 });
