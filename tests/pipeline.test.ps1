@@ -1,4 +1,4 @@
-# Roda sync-feed -> merge-games com um RSS de exemplo (windows-1251) e mídia falsa, sem rede.
+﻿# Roda sync-feed -> merge-games com um RSS de exemplo (windows-1251) e mídia falsa, sem rede.
 # Uso: pwsh -NoProfile -File tests/pipeline.test.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot; $fx = Join-Path $PSScriptRoot 'fixtures'
