@@ -132,12 +132,23 @@ function watchVideos() {
   });
 }
 
+const dayKey = g => fDay.format(new Date(g.d));
+// Mostra pelo menos n jogos, mas nunca corta um dia ao meio: completa o último dia exibido.
+function visible(items, n) {
+  let end = Math.min(n, items.length);
+  while (end > 0 && end < items.length && dayKey(items[end]) === dayKey(items[end - 1])) end++;
+  return items.slice(0, end);
+}
+function groupByDay(list) {
+  const days = new Map();
+  list.forEach(g => { const k = dayKey(g); if (!days.has(k)) days.set(k, []); days.get(k).push(g); });
+  return days;
+}
 function render() {
   const feed = document.getElementById("feed");
   if (!ITEMS.length) { feed.innerHTML = `<p class="empty">Nenhum jogo ainda. A lista é atualizada todo dia.</p>`; return; }
-  const list = ITEMS.slice(0, shown);
-  const days = new Map();
-  list.forEach(g => { const k = fDay.format(new Date(g.d)); if (!days.has(k)) days.set(k, []); days.get(k).push(g); });
+  const list = visible(ITEMS, shown);
+  const days = groupByDay(list);
   let html = "";
   for (const games of days.values()) {
     const d = new Date(games[0].d);
