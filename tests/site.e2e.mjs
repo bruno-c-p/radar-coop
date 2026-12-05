@@ -1,5 +1,5 @@
 // Testa o index.html num Chromium headless, com o games.json real e com dados sintéticos.
-// Uso: node tests/site.test.mjs   (precisa do pacote playwright com o Chromium instalado)
+// Uso: node tests/site.e2e.mjs   (precisa do pacote playwright com o Chromium instalado)
 import { createRequire } from 'node:module';
 import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
