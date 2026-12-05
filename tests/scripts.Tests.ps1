@@ -1,4 +1,4 @@
-﻿# Testes dos scripts de atualização (sync-feed.ps1 e merge-games.ps1), sem rede e sem dependências.
+﻿# Testes de invariantes dos scripts de atualização (sync-feed.ps1 e merge-games.ps1), sem rede e sem dependências.
 # Uso: powershell -NoProfile -File tests/scripts.Tests.ps1   (sai com código 1 se algum teste falhar)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -25,7 +25,7 @@ function Run-Sync($items) {
   $xml = '<?xml version="1.0" encoding="windows-1251"?><rss version="2.0"><channel><title>t</title>' + ($items -join '') + '</channel></rss>'
   [IO.File]::WriteAllBytes((Join-Path $dir 'rss.xml'), [Text.Encoding]::GetEncoding(1251).GetBytes($xml))
   $out = Join-Path $dir 'out'
-  $null = & $sync -OutDir $out -FeedFile (Join-Path $dir 'rss.xml')
+  $null = & $sync -OutDir $out -Feed (Join-Path $dir 'rss.xml')
   $res = @{}; foreach ($f in Get-ChildItem (Join-Path $out '*.json')) { $res[$f.BaseName] = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json }
   $res
 }
@@ -36,8 +36,7 @@ Test 'sync: campos básicos, tradução e data em UTC' {
   $g = $r['101']
   Check ($g.t -eq 'Jogo') "título sem 'по сети': $($g.t)"
   Check ((Str $g.d) -eq '2026-12-03T12:37:59Z') "data UTC: $(Str $g.d)"
-  Check ($g.rel -eq '05/11/2026') "rel: $($g.rel)"
-  Check ($g.via -eq 'Steam') "via: $($g.via)"
+  Check ((@($g.PSObject.Properties.Name) -join ',') -eq 't,u,d,coop,mp,cat') "campos: $(@($g.PSObject.Properties.Name) -join ',')"
   Check ($g.coop -eq $true -and $g.mp -eq $false) 'coop/mp'
   Check ($g.cat -eq 'Quebra-cabeça') "cat: $($g.cat)"
 }
@@ -66,7 +65,7 @@ Test 'sync: a data não depende da cultura do Windows (contraexemplo: fi-FI grav
 }
 
 # ---------- merge-games.ps1 ----------
-function New-Game($id, $d) { [ordered]@{ t = "Jogo $id"; u = "https://online-fix.me/games/arcade/$id-x.html"; d = $d; rel = ''; via = 'Steam'; coop = $true; mp = $false; cat = 'Arcade'; id = "$id" } }
+function New-Game($id, $d) { [ordered]@{ t = "Jogo $id"; u = "https://online-fix.me/games/arcade/$id-x.html"; d = $d; coop = $true; mp = $false; cat = 'Arcade'; id = "$id" } }
 function Run-Merge($existing, $syncGames) {
   $dir = Join-Path $tmp ("merge" + [guid]::NewGuid()); $site = Join-Path $dir 'site'; $sd = Join-Path $dir 'sync'
   New-Item -ItemType Directory $site, $sd | Out-Null
@@ -86,7 +85,7 @@ Test 'merge: lista vazia, um jogo e sem games.json continuam gravando uma lista 
   Check ($r2.text.TrimStart().StartsWith('[')) 'um jogo já existente virou objeto'
 }
 
-Test 'merge: propriedades em 40 cenários aleatórios (novos, atualizados, ordem, first, idempotência)' {
+Test 'merge: propriedades em 40 cenários aleatórios (novos, atualizados, ordem, upd, idempotência)' {
   $rand = New-Object Random 7
   $base = [DateTimeOffset]::Parse('2026-11-01T00:00:00Z', [Globalization.CultureInfo]::InvariantCulture)
   for ($iter = 0; $iter -lt 40; $iter++) {
@@ -95,7 +94,7 @@ Test 'merge: propriedades em 40 cenários aleatórios (novos, atualizados, ordem
     for ($k = 0; $k -lt $nOld; $k++) {
       $id = 1000 + $k; $d = Iso ($base.AddMinutes($rand.Next(0, 20000)))
       $g = New-Game $id $d
-      if ($rand.Next(0, 3) -eq 0) { $g.first = Iso ($base.AddMinutes(-$rand.Next(1, 5000))); $g.upd = $true }
+      if ($rand.Next(0, 3) -eq 0) { $g.upd = $true }
       $old["$id"] = $g; $existing += $g
     }
     $existing = @($existing | Sort-Object { $_.d } -Descending)
@@ -123,11 +122,9 @@ Test 'merge: propriedades em 40 cenários aleatórios (novos, atualizados, ordem
         $o = $old[$id]
         $want = if ($syncById.ContainsKey($id) -and $syncById[$id].d -gt $o.d) { $syncById[$id].d } else { $o.d }
         Check ($d -eq $want) "$ctx d de $id nunca volta no tempo: $d, esperado $want"
-        if ($o.Contains('first')) { Check ((Str $g.first) -eq $o.first) "$ctx first de $id é preservado" }
-        elseif ($expUpd -contains $id) { Check ((Str $g.first) -eq $o.d -and $g.upd -eq $true) "$ctx first de $id = data original" }
-        else { Check (-not $g.PSObject.Properties['first']) "$ctx $id não atualizado não ganha first" }
-      }
-      if ($g.PSObject.Properties['first']) { Check ((Str $g.first) -lt $d) "$ctx first < d em $id" }
+        $wantUpd = $o.Contains('upd') -or ($expUpd -contains $id)
+        Check ([bool]$g.PSObject.Properties['upd'] -eq $wantUpd) "$ctx upd de ${id}: marcado só quando atualizado (e nunca desmarcado)"
+      } else { Check (-not $g.PSObject.Properties['upd']) "$ctx jogo novo $id não nasce com upd" }
     }
     # Idempotência: rodar de novo com o mesmo feed não muda nada.
     $log = & $merge -SyncDir $r.sync -Site $r.site -MediaDir (Join-Path $r.dir 'nomedia') -Apply

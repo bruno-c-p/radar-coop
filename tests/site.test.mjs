@@ -49,7 +49,7 @@ test("nenhum campo de jogo consegue alterar a estrutura do HTML gerado (XSS)", (
   // e todo href/src aponta para online-fix.me ou para media/.
   const shapes = new Set([[1, 1], [1, 0], [0, 1], [0, 0]].map(([c, v]) => shape(leadHtml({ ...base, cap: c ? base.cap : "", clip: v ? base.clip : "" }))));
   for (let i = 0; i < 5000; i++) {
-    const g = { ...base, u: randStr(r), cap: randStr(r), img: randStr(r), clip: randStr(r) };
+    const g = { ...base, u: randStr(r), cap: randStr(r), clip: randStr(r) };
     const out = leadHtml(g);
     assert.ok(shapes.has(shape(out)), `iter=${i} ${JSON.stringify(g)}`);
     for (const [, attr, v] of out.matchAll(/(href|src|data-src)="([^"]*)"/g)) assert.match(v, attr === "href" ? /^https:\/\/online-fix\.me\// : /^media\/[\w.-]+$/);
@@ -103,12 +103,12 @@ test("o games.json do repositório passa no validador", () => {
 });
 
 test("o validador pega cada tipo de violação", () => {
-  const ok = { t: "A", u: "https://online-fix.me/games/x/5-a.html", d: "2026-12-02T00:00:00Z", rel: "", via: "", coop: true, mp: false, cat: "Ação", id: "5" };
+  const ok = { t: "A", u: "https://online-fix.me/games/x/5-a.html", d: "2026-12-02T00:00:00Z", coop: true, mp: false, cat: "Ação", id: "5" };
   const bad = [
-    [{ ...ok, id: "6" }, /difere/], [{ ...ok, d: "2026-12-02 00:00" }, /UTC ISO/], [{ ...ok, d: "2026-02-30T00:00:00Z" }, /UTC ISO/], [{ ...ok, d: "2026-13-01T00:00:00Z" }, /UTC ISO/], [{ ...ok, upd: true, first: "2026-00-01T00:00:00Z" }, /first/],
-    [{ ...ok, rel: "31/02/2026" }, /dd\/mm/], [{ ...ok, cap: "media/7-capsule.jpg" }, /deveria/], [{ ...ok, cap: "media/5-capsule.jpg" }, /não existe/],
-    [{ ...ok, upd: true }, /first/], [{ ...ok, upd: true, first: "2026-12-03T00:00:00Z" }, /anterior/], [{ ...ok, extra: 1 }, /desconhecido/],
-    [{ ...ok, coop: "true" }, /booleanos/], [{ ...ok, appid: 0 }, /appid/],
+    [{ ...ok, id: "6" }, /difere/], [{ ...ok, d: "2026-12-02 00:00" }, /UTC ISO/], [{ ...ok, d: "2026-02-30T00:00:00Z" }, /UTC ISO/],
+    [{ ...ok, d: "2026-13-01T00:00:00Z" }, /UTC ISO/], [{ ...ok, cap: "media/7-capsule.jpg" }, /deveria/], [{ ...ok, cap: "media/5-capsule.jpg" }, /não existe/],
+    [{ ...ok, upd: "sim" }, /upd/], [{ ...ok, extra: 1 }, /desconhecido/], [{ ...ok, rel: "01/01/2026" }, /desconhecido/], [{ ...ok, img: "media/5-img.jpg" }, /desconhecido/],
+    [{ ...ok, coop: "true" }, /booleanos/],
   ];
   for (const [g, re] of bad) assert.match(validate([g]).errors.join("\n"), re, JSON.stringify(g));
   assert.match(validate([ok, ok]).errors.join(), /repetido/);
