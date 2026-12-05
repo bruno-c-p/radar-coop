@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
 import { validate, load } from "./check-games.mjs";
 
 const root = new URL("..", import.meta.url);
@@ -96,7 +97,7 @@ test("render() mostra todos os jogos com os dias completos", () => {
 });
 
 test("o games.json do repositório passa no validador", () => {
-  const { games, media } = load(new URL(".", root).pathname);
+  const { games, media } = load(fileURLToPath(root));
   const { errors } = validate(games, media);
   assert.deepEqual(errors, []);
 });
