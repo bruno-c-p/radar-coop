@@ -1,0 +1,25 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar games.json e media/
+        run: node tests/check-games.mjs
+      - name: Testes do site (index.html)
+        run: node --test tests/site.test.mjs
+      - name: Testes dos scripts (Windows PowerShell 5.1, o mesmo da atualização diária)
+        shell: powershell
+        run: ./tests/scripts.Tests.ps1
+      - name: Testes dos scripts (PowerShell 7)
+        shell: pwsh
+        run: ./tests/scripts.Tests.ps1

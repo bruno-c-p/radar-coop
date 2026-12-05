@@ -39,6 +39,9 @@ jobs:
         shell: powershell
         run: ./scripts/merge-games.ps1 -SyncDir "$env:RUNNER_TEMP\sync" -Site "$env:GITHUB_WORKSPACE" -MediaDir "$env:RUNNER_TEMP\media" -Apply
 
+      - name: Validar games.json e media/ antes de publicar
+        run: node tests/check-games.mjs
+
       - name: Publicar
         shell: bash
         env:

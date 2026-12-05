@@ -13,6 +13,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object Text.UTF8Encoding $false
+$inv = [Globalization.CultureInfo]::InvariantCulture
 $jsonPath = Join-Path $Site 'games.json'
 $games = [Collections.ArrayList]@()
 if (Test-Path $jsonPath) { $arr = Get-Content $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($g in $arr) { [void]$games.Add($g) } }
@@ -22,7 +23,7 @@ $new = @(); $upd = @()
 foreach ($f in Get-ChildItem (Join-Path $SyncDir '*.json')) {
   $id = $f.BaseName; $s = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
   if (-not $byId.ContainsKey($id)) { $new += $id }
-  elseif ([DateTimeOffset]::Parse($s.d) -gt [DateTimeOffset]::Parse($byId[$id].d)) { $upd += $id }
+  elseif ([DateTimeOffset]::Parse($s.d, $inv) -gt [DateTimeOffset]::Parse($byId[$id].d, $inv)) { $upd += $id }
 }
 "NEW: $($new -join ',')"
 "UPDATED: $($upd -join ',')"
@@ -58,7 +59,7 @@ foreach ($id in $upd) {
   $g.d = $s.d
   $g | Add-Member -NotePropertyName upd -NotePropertyValue $true -Force
 }
-$sorted = @($games | Sort-Object { [DateTimeOffset]::Parse($_.d) } -Descending)
+$sorted = @($games | Sort-Object { [DateTimeOffset]::Parse($_.d, $inv) } -Descending)
 [IO.File]::WriteAllText($jsonPath, (ConvertTo-Json $sorted -Depth 4), $utf8)
 "WROTE: $($sorted.Count) jogos"
 
