@@ -20,7 +20,6 @@ export const game = fc.record({
   desc: fc.option(fc.string({ maxLength: 80 }), { nil: undefined }),
   upd: fc.option(fc.constant(true), { nil: undefined }),
   cap: mediaPath("jpg"),
-  img: mediaPath("jpg"),
   clip: mediaPath("mp4"),
 }, { requiredKeys: ["t", "d"] });
 

@@ -18,3 +18,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:replay
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tests/site.e2e.mjs
+
+  pipeline:
+    runs-on: windows-latest   # mesmo PowerShell 5.1 do atualizar.yml
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./tests/pipeline.test.ps1

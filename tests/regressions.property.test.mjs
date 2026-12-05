@@ -88,7 +88,7 @@ test("4927150: each card shows a still cover, preferring the capsule", async () 
     await withPage(list, ({ document }) => {
       const want = visible(list);
       [...document.querySelectorAll("#feed a.lead")].forEach((card, i) => {
-        const g = want[i], cover = isMedia(g.cap) ? g.cap : isMedia(g.img) ? g.img : "";
+        const g = want[i], cover = isMedia(g.cap) ? g.cap : "";
         const img = card.querySelector(".media > img");
         if (cover) assert.equal(img?.getAttribute("src"), cover, `card ${i} cover`);
         else assert.ok(card.querySelector(".media > .ph"), `card ${i} falls back to initials`);
