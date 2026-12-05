@@ -3,9 +3,11 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+import { unprerender } from "../scripts/build.mjs";
 
 const indexPath = process.env.INDEX_HTML || fileURLToPath(new URL("../index.html", import.meta.url));
-const html = readFileSync(indexPath, "utf8");
+// Sem a primeira página pré-renderizada, para a página montar o feed a partir do games.json de mentira.
+const html = unprerender(readFileSync(indexPath, "utf8"));
 
 export const PAGE = 30;
 

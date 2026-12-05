@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - name: Validar games.json e media/
         run: node tests/check-games.mjs
+      - name: index.html em dia com o games.json
+        run: node scripts/build.mjs --check
       - run: npm test
       - run: npm run test:replay
 
