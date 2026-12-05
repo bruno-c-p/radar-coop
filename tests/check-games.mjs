@@ -8,7 +8,11 @@ const KEYS = new Set(["t", "u", "d", "rel", "via", "coop", "mp", "cat", "id", "c
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const MEDIA = { cap: "capsule.jpg", img: "img.jpg", clip: "clip.mp4" };
 
-const isIso = s => typeof s === "string" && ISO.test(s) && new Date(s).toISOString().slice(0, 19) + "Z" === s;
+function isIso(s) {
+  if (typeof s !== "string" || !ISO.test(s)) return false;
+  const d = new Date(s);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 19) + "Z" === s;
+}
 function isDmy(s) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
   if (!m) return false;

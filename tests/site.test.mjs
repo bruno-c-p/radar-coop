@@ -105,7 +105,7 @@ test("o games.json do repositório passa no validador", () => {
 test("o validador pega cada tipo de violação", () => {
   const ok = { t: "A", u: "https://online-fix.me/games/x/5-a.html", d: "2026-12-02T00:00:00Z", rel: "", via: "", coop: true, mp: false, cat: "Ação", id: "5" };
   const bad = [
-    [{ ...ok, id: "6" }, /difere/], [{ ...ok, d: "2026-12-02 00:00" }, /UTC ISO/], [{ ...ok, d: "2026-02-30T00:00:00Z" }, /UTC ISO/],
+    [{ ...ok, id: "6" }, /difere/], [{ ...ok, d: "2026-12-02 00:00" }, /UTC ISO/], [{ ...ok, d: "2026-02-30T00:00:00Z" }, /UTC ISO/], [{ ...ok, d: "2026-13-01T00:00:00Z" }, /UTC ISO/], [{ ...ok, upd: true, first: "2026-00-01T00:00:00Z" }, /first/],
     [{ ...ok, rel: "31/02/2026" }, /dd\/mm/], [{ ...ok, cap: "media/7-capsule.jpg" }, /deveria/], [{ ...ok, cap: "media/5-capsule.jpg" }, /não existe/],
     [{ ...ok, upd: true }, /first/], [{ ...ok, upd: true, first: "2026-12-03T00:00:00Z" }, /anterior/], [{ ...ok, extra: 1 }, /desconhecido/],
     [{ ...ok, coop: "true" }, /booleanos/], [{ ...ok, appid: 0 }, /appid/],
